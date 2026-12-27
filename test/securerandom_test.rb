@@ -1,5 +1,5 @@
-# picoruby-securerandom(mrblib/securerandom.rb)。
-# 乱数はpicoruby-rngから取る(host VMはstdlib.gemboxでRNGを持つ)。
+require "securerandom"
+
 class SecureRandomTest < Picotest::Test
   def test_random_bytes_defaults_to_16_bytes
     assert_equal(16, SecureRandom.random_bytes.bytesize)
@@ -15,6 +15,14 @@ class SecureRandomTest < Picotest::Test
       i += 1
     end
     assert_equal(32, SecureRandom.hex.length)
+  end
+
+  def test_hex_writes_the_high_digit_of_each_byte_first
+    random = Random.method(:urandom)
+    Random.define_singleton_method(:urandom) { |_n| [0x00, 0x9f, 0xf0].pack("C*") }
+    assert_equal("009ff0", SecureRandom.hex(3))
+  ensure
+    Random.define_singleton_method(:urandom) { |n| random.call(n) }
   end
 
   def test_two_calls_differ

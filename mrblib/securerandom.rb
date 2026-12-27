@@ -3,7 +3,7 @@ module SecureRandom
   HEX_DIGITS = "0123456789abcdef"
 
   def self.random_bytes(n = nil)
-    RNG.random_string(n.nil? ? 16 : n.to_i)
+    Random.urandom(n.nil? ? 16 : n.to_i)
   end
 
   # `unpack1("H*")`はmruby-packが要るので、1バイトずつ16進にする
